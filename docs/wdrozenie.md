@@ -53,6 +53,7 @@ Hosting opłaca [@ReimaginedPixel](https://github.com/ReimaginedPixel).
 
 1. Przełącz się na poprzedni commit, zrób `npm run pack:icehost` i wdróż tę paczkę tak jak zwykle.
 2. Migracje bazy działają tylko w przód. Jeśli nowa wersja zmieniła bazę, przywróć też kopię `data/` sprzed wdrożenia.
+3. Cofnij też kod przez PR (`git revert`). Inaczej następne wdrożenie przywróci błąd.
 
 ## Logi
 
