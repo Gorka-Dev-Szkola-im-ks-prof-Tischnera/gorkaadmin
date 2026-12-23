@@ -21,6 +21,7 @@ export const PERSONAL_COLUMNS: readonly PersonalColumn[] = [
   { table: 'ticket_members', column: 'user_id', label: 'Dodanie do cudzych ticketów', shown: 'rows', erasable: false, expires: 'razem z ticketem' },
   { table: 'ticket_blocks', column: 'user_id', label: 'Blokada ticketów', shown: 'rows', erasable: false, expires: 'gdy blokada się skończy' },
   { table: 'cases', column: 'target_id', label: 'Sprawy moderacyjne', shown: 'rows', erasable: false, expires: 'po terminie dla spraw, a w przypadku bana licząc od jego końca' },
+  { table: 'verifications', column: 'user_id', label: 'Potwierdzone konto szkolne', shown: 'rows', erasable: false, expires: 'po roku, po wyjściu z serwera albo od razu, gdy cofniesz weryfikację przez /weryfikacja' },
   // Dwa wpisy na jedną kolumnę: transkrypt znika na życzenie, a wpis o karze dopiero razem z karą.
   { table: 'posted_messages', column: 'subject_user_id', label: 'Transkrypty i wpisy w dzienniku zdarzeń', shown: 'rows', erasable: true, expires: 'w dniu podanym przy wiadomości', where: "kind <> 'case'" },
   { table: 'posted_messages', column: 'subject_user_id', label: 'Wpisy o sprawach moderacyjnych', shown: 'rows', erasable: false, expires: 'w dniu podanym przy wiadomości, najpóźniej razem ze sprawą', where: "kind = 'case'" },

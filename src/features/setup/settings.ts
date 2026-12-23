@@ -13,12 +13,13 @@ import { z } from 'zod';
 import { customId } from '../../core/custom-id.js';
 import { UserError } from '../../core/errors.js';
 import { explainJournal, journalChannel } from '../../core/journal.js';
-import { requireChannelPermission, requirePermission } from '../../core/permissions.js';
+import { assertCanGrantRole, requireBotInChannel, requireChannelPermission, requirePermission } from '../../core/permissions.js';
 import { deferPrivate, respond } from '../../core/respond.js';
 import { clean, plural, safeLine } from '../../core/text.js';
 import type { AppContext, Command } from '../../core/types.js';
 import { card, row, success, type CardOptions } from '../../core/ui.js';
-import { Bindings, EventLog, General, Retention, Tickets } from '../../settings/sections.js';
+import { Bindings, EventLog, GameNews, General, Retention, Tickets } from '../../settings/sections.js';
+import { unsafeReason } from '../community/guards.js';
 import { listCategories, resyncDefaultRoleTickets } from '../tickets/categories.js';
 import { refreshPanel } from '../tickets/panel.js';
 import { botCanUse, everyoneSees, LOGS, PANEL_CHANNEL, ROLES, TICKET_PARENT } from './blueprint.js';
@@ -93,6 +94,18 @@ const data = new SlashCommandBuilder()
       .addStringOption((option) => option.setName('rodzaj').setDescription('Która część dziennika').setRequired(true).addChoices(choices(EVENTS)))
       .addBooleanOption((option) => option.setName('wlaczone').setDescription('Czy bot ma to zapisywać').setRequired(true)),
   )
+  .addSubcommand((sub) =>
+    sub
+      .setName('weryfikacja')
+      .setDescription('Wybierz rolę za potwierdzone konto szkolne')
+      .addRoleOption((option) => option.setName('rola').setDescription('Rola bez dodatkowych uprawnień. Puste pole wyłącza weryfikację')),
+  )
+  .addSubcommand((sub) =>
+    sub
+      .setName('gra')
+      .setDescription('Wybierz kanał na wpisy o GórkaGuesserze')
+      .addChannelOption((option) => option.setName('kanal').setDescription('Puste pole wyłącza wpisy').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)),
+  )
   .addSubcommand((sub) => numberOptions(sub.setName('tickety').setDescription('Zmień limity i terminy ticketów'), Tickets.schema, TICKET_NUMBERS))
   .addSubcommand((sub) => numberOptions(sub.setName('dane').setDescription('Zmień, jak długo bot trzyma dane'), Retention.schema, RETENTION_NUMBERS));
 
@@ -110,8 +123,8 @@ export function createSettings(ctx: AppContext) {
       card({
         title: 'Ustawienia bota',
         fields: [
-          { name: 'Role', value: ROLES.map(({ key, name }) => `${name}: ${role(bindings[key])}`).join('\n') },
-          { name: 'Kanały', value: [TICKET_PARENT, PANEL_CHANNEL, ...LOGS].map(({ key, name }) => `${name}: ${channel(bindings[key])}`).join('\n') },
+          { name: 'Role', value: [...ROLES.map(({ key, name }) => `${name}: ${role(bindings[key])}`), `Potwierdzone konto szkolne: ${role(bindings.verifiedRoleId)}`].join('\n') },
+          { name: 'Kanały', value: [TICKET_PARENT, PANEL_CHANNEL, ...LOGS].map(({ key, name }) => `${name}: ${channel(bindings[key])}`).concat(`GórkaGuesser: ${channel(ctx.settings.get(guild.id, GameNews).channelId)}`).join('\n') },
           { name: 'Kontakt poza Discordem', value: contact ? safeLine(contact) : 'nie ustawiono' },
           { name: 'Dziennik zdarzeń', value: EVENTS.map(({ key, name }) => `${name}: ${events[key] ? 'włączone' : 'wyłączone'}`).join('\n') },
           { name: 'Tickety', value: describe(TICKET_NUMBERS, ctx.settings.get(guild.id, Tickets)) },
@@ -168,6 +181,33 @@ export function createSettings(ctx: AppContext) {
       notes.push('Poufne kategorie ticketów dalej mają poprzednią rolę. Zmień ją przez `/tickety edytuj`.');
     }
     await respond(interaction, success(notes.join('\n\n')));
+  }
+
+  async function setVerification(interaction: Interaction): Promise<void> {
+    const { guild, member } = interaction;
+    const role = interaction.options.getRole('rola');
+    if (role) {
+      assertCanGrantRole(member, role);
+      const problem = unsafeReason(ctx, role);
+      if (problem) throw new UserError(`${problem} Wybierz zwykłą rolę bez dodatkowych uprawnień.`);
+    } else requirePermission(member, 'ManageRoles');
+    ctx.settings.update(guild.id, Bindings, { verifiedRoleId: role?.id ?? null });
+    if (!role) return respond(interaction, success('Weryfikacja jest wyłączona. Kto ma już rolę, ten ją zachowa.'));
+    const { GORKAAPI_CLIENT_ID, GORKAAPI_CLIENT_SECRET } = ctx.links;
+    const ready = GORKAAPI_CLIENT_ID && GORKAAPI_CLIENT_SECRET;
+    const saved = `Kto potwierdzi konto szkolne przez \`/weryfikacja\`, dostanie rolę <@&${role.id}>.`;
+    await respond(interaction, ready ? success(saved) : card({ tone: 'warning', body: `${saved}\n\nWeryfikacja jeszcze nie działa, bo na hostingu brakuje GORKAAPI_CLIENT_ID i GORKAAPI_CLIENT_SECRET.` }));
+  }
+
+  async function setGameChannel(interaction: Interaction): Promise<void> {
+    const { guild, member, options } = interaction;
+    const channel = guild.channels.cache.get(options.getChannel('kanal')?.id ?? '');
+    if (channel) {
+      requireChannelPermission(member, channel, 'SendMessages');
+      requireBotInChannel(channel, 'SendMessages');
+    }
+    ctx.settings.update(guild.id, GameNews, { channelId: channel?.id ?? null });
+    await respond(interaction, success(channel ? `Na kanał <#${channel.id}> trafi odliczanie do premiery GórkaGuessera, a potem codzienna układanka.` : 'Bot nie wysyła już wpisów o GórkaGuesserze.'));
   }
 
   async function setContact(interaction: Interaction): Promise<void> {
@@ -230,6 +270,10 @@ export function createSettings(ctx: AppContext) {
           return setRole(interaction);
         case 'kontakt':
           return setContact(interaction);
+        case 'weryfikacja':
+          return setVerification(interaction);
+        case 'gra':
+          return setGameChannel(interaction);
         case 'zdarzenia':
           return setEvents(interaction);
         case 'tickety':

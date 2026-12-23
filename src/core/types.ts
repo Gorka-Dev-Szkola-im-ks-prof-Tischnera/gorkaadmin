@@ -9,6 +9,7 @@ import type {
 } from 'discord.js';
 import type { Db } from '../db/open.js';
 import type { SettingsStore } from '../settings/store.js';
+import type { Links } from './env.js';
 import type { InFlight, KeyedLock } from './lock.js';
 import type { Logger } from './log.js';
 
@@ -23,6 +24,8 @@ export interface AppContext {
   inFlight: InFlight;
   /** Serwery, na których bot działa. Interakcje i zdarzenia z innych są ignorowane. */
   guildIds: readonly string[];
+  /** Adresy i tokeny do innych projektów Górka Dev. */
+  links: Links;
   /** Definicje wszystkich poleceń bota, np. dla /pomoc. */
   commandList: () => readonly RESTPostAPIChatInputApplicationCommandsJSONBody[];
 }

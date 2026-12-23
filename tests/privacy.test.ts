@@ -94,6 +94,7 @@ describe('spis kolumn z ID osób', () => {
     const own = addCase(t, ala);
     addCase(t, olek, { moderator_id: ala.id, revoked_at: Date.now(), revoked_by: ala.id });
     insert(t, 'channel_locks', { channel_id: '900000000000000001', guild_id: t.guildId, locked_by: ala.id, locked_at: Date.now(), snapshot: '[]' });
+    insert(t, 'verifications', { guild_id: t.guildId, user_id: ala.id, account_hash: 'x', verified_at: Date.now() });
     await post(t, 'event', ala);
     await post(t, 'case', ala, own);
     const left = () =>

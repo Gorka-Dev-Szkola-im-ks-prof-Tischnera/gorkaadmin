@@ -29,3 +29,6 @@ desktop.ini
 .idea/
 .vscode/
 .claude/settings.local.json
+
+# Paczka dla hostingu (npm run pack:icehost)
+out/

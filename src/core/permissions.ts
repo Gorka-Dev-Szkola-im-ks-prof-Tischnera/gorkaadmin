@@ -78,6 +78,12 @@ export function requireBotInChannel(channel: GuildBasedChannel, ...permissions: 
   if (missing.length) throw new UserError(`Botowi brakuje w kanale <#${channel.id}> uprawnień: ${permissionNames(missing)}. Nada je administrator w ustawieniach kanału.`);
 }
 
+/** Czy bot może teraz pisać na tym kanale. Do wpisów z zegara, przy których nie ma komu pokazać błędu. */
+export function botCanPost(channel: GuildBasedChannel): boolean {
+  const { me } = channel.guild.members;
+  return me !== null && channel.permissionsFor(me).has(['ViewChannel', 'SendMessages']);
+}
+
 export type Punishment = 'warn' | 'timeout' | 'kick' | 'ban';
 
 /**

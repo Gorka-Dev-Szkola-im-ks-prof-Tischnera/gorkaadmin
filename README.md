@@ -53,6 +53,11 @@
 - `/konfiguracja sprawdz` wypisuje, co jest źle ustawione i jak to naprawić.
 - Panele ról, rola startowa, powitania, ogłoszenia, dziennik zdarzeń i gotowe reguły AutoMod Discorda.
 
+**Projekty Górka Dev**
+
+- `/gra`: ranking i profil z [GórkaGuessera](https://gorkaguesser.pl), łączenie konta, a na wybranym kanale odliczanie, premiera i codzienna układanka.
+- `/weryfikacja`: uczeń potwierdza konto szkolne przez [GorkaAPI](https://gorkaapi.pl) i dostaje rolę. Bot nie poznaje nazwiska, klasy ani maila.
+
 **Prywatność**
 
 - Każdy może zobaczyć i usunąć swoje dane przez `/moje-dane`.
@@ -97,6 +102,8 @@ Uprawnienie w tabeli to najmniejsze, jakie musi mieć osoba, która używa polec
 |---|---|---|
 | `/pomoc`, `/info` | co potrafi bot, informacje o serwerze, osobie i bocie | każdy |
 | `/moje-dane pokaz`, `usun` | co bot o tobie wie i jak to usunąć | każdy |
+| `/gra info`, `ranking`, `profil`, `polacz`, `rozlacz` | GórkaGuesser na Discordzie | każdy |
+| `/weryfikacja` | potwierdza konto szkolne i daje rolę | każdy |
 | `/ticket dodaj`, `odejmij`, `zamknij` | praca w kanale ticketu | obsługa ticketu, a `zamknij` także autor |
 | `/tickety panel`, `kategorie`, `dodaj`, `edytuj`, `usun`, `pytania` | panel, kategorie i formularze | Zarządzanie serwerem |
 | `/blokada-ticketow dodaj`, `zdejmij`, `lista` | kto przez jakiś czas nie może otwierać ticketów | Wysyłanie członków na przerwę |
@@ -107,7 +114,7 @@ Uprawnienie w tabeli to najmniejsze, jakie musi mieć osoba, która używa polec
 | `/wyczysc` | usuwa do 100 ostatnich wiadomości, z filtrami | Zarządzanie wiadomościami w tym kanale |
 | `/kanal zablokuj`, `odblokuj`, `powolny` | blokada pisania i tryb powolny | Zarządzanie kanałami w tym kanale |
 | `/konfiguracja start`, `sprawdz` | zakłada role i kanały, sprawdza ustawienia | Administrator |
-| `/ustawienia` | role, kanały, kontakt, terminy usuwania danych | Zarządzanie serwerem |
+| `/ustawienia` | role, kanały, kontakt, weryfikacja, wpisy o grze, terminy usuwania danych | Zarządzanie serwerem |
 | `/panel-rol` | wiadomość, z której członkowie sami wybierają role | Zarządzanie rolami |
 | `/autorola ustaw`, `wylacz`, `sprawdz` | rola dla nowych osób | Zarządzanie rolami |
 | `/powitanie ustaw`, `podglad`, `wylacz` | wiadomość dla nowych osób | Zarządzanie serwerem |
@@ -125,6 +132,11 @@ Te same zmienne z opisem są w `.env.example`. Pliku `.env` nigdy nie wrzucamy d
 | `DISCORD_GUILD_IDS` | tak | brak | ID serwerów, na których bot działa, po przecinku. Inne serwery ignoruje |
 | `DATABASE_PATH` | nie | `./data/gorkaadmin.db` | plik bazy SQLite |
 | `LOG_LEVEL` | nie | `info` | poziom logów: od `trace` do `fatal` albo `silent` |
+| `GORKAGUESSER_BOT_TOKEN` | nie | brak | token do API gry, ten sam co `BOT_API_TOKEN` w GórkaGuesserze. Bez niego `/gra` nie pokaże wyników |
+| `GORKAGUESSER_URL` | nie | `https://gorkaguesser.pl` | adres gry |
+| `GORKAAPI_CLIENT_ID`, `GORKAAPI_CLIENT_SECRET` | nie | brak | apka z [gorkaapi.pl/dev/apps](https://gorkaapi.pl/dev/apps). Bez nich `/weryfikacja` jest wyłączona |
+| `GORKAAPI_REDIRECT_URI` | nie | strona z folderu `site/` | adres, na który GorkaAPI odsyła z kodem |
+| `GORKAAPI_URL` | nie | `https://gorkaapi.pl` | adres GorkaAPI |
 | `DISCORD_API_URL` | nie | brak | inny adres API Discorda, tylko do testów |
 
 ## Komendy npm
@@ -147,7 +159,7 @@ Te same zmienne z opisem są w `.env.example`. Pliku `.env` nigdy nie wrzucamy d
 | Walidacja | zod |
 | Logi | pino, bez danych użytkowników |
 | Testy | Vitest i własna atrapa Discorda |
-| Hosting | obraz Dockera, plan to Railway. Opis w [docs/wdrozenie.md](docs/wdrozenie.md) |
+| Hosting | IceHost.pl, serwer Node.js. Opis w [docs/wdrozenie.md](docs/wdrozenie.md) |
 
 ## Struktura projektu
 

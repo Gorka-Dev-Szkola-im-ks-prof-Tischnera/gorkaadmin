@@ -4,6 +4,7 @@ import { DAY } from '../../core/time.js';
 import type { AppContext } from '../../core/types.js';
 import type { Db } from '../../db/open.js';
 import { Retention } from '../../settings/sections.js';
+import { sweepVerifications } from '../gorka/verifications.js';
 import { closeBan } from '../moderation/cases.js';
 import { BATCH, deletePosted, forgetDeleted, type PostedMessage } from './posted.js';
 import { CASE_CLOCK, TICKET_FINISHED } from './tables.js';
@@ -41,6 +42,7 @@ export class RetentionSweep {
         await this.deleteDueMessages(guild);
         await this.dropOrphanedLocks(guild);
         await this.closeLiftedBans(guild);
+        await sweepVerifications(this.ctx, guild);
       }
       forgetDeleted(this.ctx);
     });

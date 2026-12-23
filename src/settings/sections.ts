@@ -26,6 +26,8 @@ export const Bindings = section(
     caseLogChannelId: id,
     eventLogChannelId: id,
     transcriptChannelId: id,
+    /** Dostaje ją każdy, kto potwierdzi konto szkolne przez `/weryfikacja`. */
+    verifiedRoleId: id,
   }),
 );
 
@@ -70,6 +72,18 @@ export const EventLog = section(
     members: z.boolean().default(false),
     moderation: z.boolean().default(true),
     server: z.boolean().default(true),
+  }),
+);
+
+/** Kanał z wpisami o GórkaGuesserze i to, co już na nim było. */
+export const GameNews = section(
+  'game-news',
+  z.object({
+    channelId: id,
+    launched: z.boolean().default(false),
+    /** Ostatnie odliczanie (liczba dni) i data ostatniej układanki. */
+    countdown: z.string().default(''),
+    puzzle: z.string().default(''),
   }),
 );
 
