@@ -15,6 +15,7 @@ Z naszych serwerów korzystają osoby niepełnoletnie, więc bot zapisuje tylko 
 | Blokada ticketów: ID osoby i moderatora, powód, data końca | żeby blokada działała | do końca blokady, najwyżej rok |
 | Zablokowany kanał: który, kto go zablokował, poprzednie uprawnienia | żeby odblokowanie przywróciło stan sprzed blokady | do odblokowania albo usunięcia kanału |
 | Lista wiadomości bota, które opisują osoby | żeby bot umiał je potem usunąć | tak długo, jak sama wiadomość |
+| Potwierdzone konto szkolne: ID osoby, data i skrót ID konta w GorkaAPI | żeby jedno konto szkolne potwierdzało jedną osobę | rok, do wyjścia z serwera albo do cofnięcia przez `/weryfikacja` |
 | Ustawienia serwera: ID kanałów i ról, treść powitania, kontakt | działanie bota | dopóki bot jest na serwerze |
 
 Okresy może zmienić osoba z uprawnieniem „Zarządzanie serwerem” (`/ustawienia dane`), ale nie da się ustawić „na zawsze”. Gdy bot zostanie usunięty z serwera, po 7 dniach kasuje z bazy wszystko, co o nim wiedział. **Wiadomości na kanałach dziennika zostają wtedy na Discordzie**, więc przed usunięciem albo wyłączeniem bota skasuj te kanały ręcznie.
@@ -27,6 +28,11 @@ Okresy może zmienić osoba z uprawnieniem „Zarządzanie serwerem” (`/ustawi
 - wiadomości, które ktoś usunął albo zmienił.
 
 Tego samego nie ma w logach programu.
+
+## Co bot wymienia z innymi projektami Górka Dev
+
+- **GorkaAPI** (`/weryfikacja`): bot dowiaduje się tylko, że masz konto szkolne. Nie prosi o nazwisko, klasę ani mail, więc ich nie dostaje.
+- **GórkaGuesser** (`/gra polacz`): bot przekazuje grze ID i nazwę twojego konta na Discordzie, a gra zapisuje je, gdy klikniesz zgodę na jej stronie. Bot nie zapisuje, jakie masz konto w grze. Połączenie usuniesz przez `/gra rozlacz`.
 
 ## Co bot wysyła na kanały dziennika
 
@@ -55,11 +61,11 @@ Bot nie jest numerem alarmowym. W zagrożeniu dzwoń pod **112**. Telefon zaufan
 - `/moje-dane pokaz` pokazuje wszystko, co bot o tobie wie, i daje to w pliku.
 - `/moje-dane usun` usuwa twoje zakończone tickety, ich transkrypty i wpisy o tobie w dzienniku zdarzeń.
 
-Po usunięciu zostają: trwająca blokada, sprawy (kary) do końca ich terminu, tickety, których kanał jeszcze istnieje (otwarte i zamknięte), dodanie do cudzych ticketów razem z ich transkryptami i ślady pracy w obsłudze. Bot wypisze, co zostało i do kiedy. Jeśli uważasz, że kara jest niesłuszna albo chcesz usunięcia sprawy, napisz do osoby kontaktowej serwera.
+Po usunięciu zostają: trwająca blokada, sprawy (kary) do końca ich terminu, tickety, których kanał jeszcze istnieje (otwarte i zamknięte), dodanie do cudzych ticketów razem z ich transkryptami, potwierdzenie konta szkolnego (cofniesz je przez `/weryfikacja`) i ślady pracy w obsłudze. Bot wypisze, co zostało i do kiedy. Jeśli uważasz, że kara jest niesłuszna albo chcesz usunięcia sprawy, napisz do osoby kontaktowej serwera.
 
 Nie masz dostępu do serwera, bo cię zbanowano? Kontakt jest w wiadomości o banie. Administracja może pokazać i usunąć twoje dane po samym ID (`/dane`).
 
-Usunięte dane mogą jeszcze zostać w kopiach zapasowych hostingu, do 6 dni przy zalecanych ustawieniach. Opisuje to [wdrozenie.md](wdrozenie.md#kopie-zapasowe).
+Usunięte dane mogą jeszcze zostać w kopiach zapasowych hostingu, dopóki nie zastąpi ich nowsza kopia. Opisuje to [wdrozenie.md](wdrozenie.md#kopie-zapasowe).
 
 ## Gdy dane wyciekły
 
@@ -74,4 +80,4 @@ Na przykład: token bota trafił do repo, transkrypty zobaczył ktoś obcy, kto�
 
 ## English summary
 
-The bot stores Discord IDs, ticket and case metadata, short staff-written reasons and server settings. It never stores message text, usernames or attachments, and keeps form answers only until the ticket channel is created. Tickets are kept for 30 days after deletion, moderation cases for 180 days, event log messages for 30 days, and an hourly job deletes both database rows and the bot's own log messages on Discord. Members can export and erase their data with `/moje-dane`. Before real students use the bot, an adult at the school has to confirm who is responsible for the data.
+The bot stores Discord IDs, ticket and case metadata, short staff-written reasons and server settings. It never stores message text, usernames or attachments, and keeps form answers only until the ticket channel is created. Tickets are kept for 30 days after deletion, moderation cases for 180 days, event log messages for 30 days, and an hourly job deletes both database rows and the bot's own log messages on Discord. Members can export and erase their data with `/moje-dane`. School verification stores the Discord ID, a date and a hash of the GorkaAPI account ID for up to a year, and never the name, class or email. Before real students use the bot, an adult at the school has to confirm who is responsible for the data.

@@ -57,7 +57,7 @@ describe('/konfiguracja start', () => {
     expect(role(bindings(t).moderatorRoleId)).toMatchObject({ name: 'Moderator', permissions: (P.ModerateMembers | P.KickMembers | P.ManageMessages).toString() });
     expect(role(bindings(t).ticketRoleId)).toMatchObject({ name: 'Obsługa ticketów', permissions: '0' });
     expect(role(bindings(t).trustedRoleId)).toMatchObject({ name: 'Osoba zaufana', permissions: '0' });
-    expect(Object.values(bindings(t))).not.toContain(null);
+    expect(Object.entries(bindings(t)).filter(([, value]) => value === null)).toEqual([['verifiedRoleId', null]]);
   });
 
   it('prywatne kanały widzi tylko właściwa rola, a na kanale pomocy pisze tylko bot', async () => {

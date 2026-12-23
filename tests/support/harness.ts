@@ -8,6 +8,7 @@
  */
 import { afterEach, beforeEach, vi } from 'vitest';
 import { createBot, type Bot } from '../../src/bot.js';
+import { loadEnv, type Links } from '../../src/core/env.js';
 import { createLogger } from '../../src/core/log.js';
 import { REQUIRED_PERMISSIONS } from '../../src/core/permissions.js';
 import type { AppContext } from '../../src/core/types.js';
@@ -39,22 +40,22 @@ export interface StartOptions {
   /** Przygotowuje serwer przed połączeniem bota. */
   before?: (discord: FakeDiscord) => void;
   databasePath?: string;
+  /** Zmienne dla GórkaGuessera i GorkaAPI. Domyślnie bez tokenów, czyli wyłączone. */
+  links?: Partial<Links>;
 }
 
 export async function startBot(options: StartOptions = {}): Promise<TestBot> {
   const discord = await FakeDiscord.start();
   discord.setBotPermissions(PermissionsBitField.resolve(REQUIRED_PERMISSIONS));
   options.before?.(discord);
-  return connect(discord, options.databasePath ?? ':memory:');
+  return connect(discord, options.databasePath ?? ':memory:', options.links);
 }
 
-async function connect(discord: FakeDiscord, databasePath: string): Promise<TestBot> {
+async function connect(discord: FakeDiscord, databasePath: string, links: Partial<Links> = {}): Promise<TestBot> {
   const logs: string[] = [];
   const log = createLogger('debug', { write: (line: string) => void logs.push(line) });
-  const bot = createBot(
-    { DISCORD_TOKEN: 'x'.repeat(40), DISCORD_GUILD_IDS: [discord.guild.id], DATABASE_PATH: databasePath, LOG_LEVEL: 'debug', DISCORD_API_URL: discord.apiUrl },
-    log,
-  );
+  const env = loadEnv({ DISCORD_TOKEN: 'x'.repeat(40), DISCORD_GUILD_IDS: discord.guild.id, DATABASE_PATH: databasePath, LOG_LEVEL: 'debug', DISCORD_API_URL: discord.apiUrl, ...links });
+  const bot = createBot(env, log);
   // discord.js liczy limit 50 żądań na sekundę, a zegar w testach stoi, więc 51. żądanie czekałoby bez końca.
   bot.ctx.client.rest.options.globalRequestsPerSecond = Infinity;
   await bot.start({ jobs: false });
@@ -94,7 +95,7 @@ async function connect(discord: FakeDiscord, databasePath: string): Promise<Test
       if (databasePath === ':memory:') throw new Error('Do restartu potrzebna jest baza w pliku (databasePath)');
       running.delete(test);
       await bot.stop();
-      return connect(discord, databasePath);
+      return connect(discord, databasePath, links);
     },
   };
   await settle();

@@ -8,6 +8,20 @@ const blankToUndefined = (value: unknown) =>
 
 const optional = <T extends z.ZodType>(schema: T) => z.preprocess(blankToUndefined, schema.optional());
 
+/** Adres innego projektu Górka Dev. Bez ukośnika i ścieżki, żeby dało się dokleić własną. */
+const site = (fallback: string) => optional(z.url().transform((value) => new URL(value).origin)).transform((value) => value ?? fallback);
+const secret = optional(z.string().trim().min(16, 'jest za krótki'));
+
+/** Połączenie z GórkaGuesserem i GorkaAPI. Bez tokenów bot działa, tylko te funkcje mówią, że są wyłączone. */
+const links = {
+  GORKAGUESSER_URL: site('https://gorkaguesser.pl'),
+  GORKAGUESSER_BOT_TOKEN: secret,
+  GORKAAPI_URL: site('https://gorkaapi.pl'),
+  GORKAAPI_CLIENT_ID: optional(z.string().trim()),
+  GORKAAPI_CLIENT_SECRET: secret,
+  GORKAAPI_REDIRECT_URI: optional(z.url()).transform((value) => value ?? 'https://gorka-dev-szkola-im-ks-prof-tischnera.github.io/gorkaadmin/'),
+};
+
 const EnvSchema = z.object({
   DISCORD_TOKEN: z.preprocess(blankToUndefined, z.string('brakuje tokenu bota').trim().min(20, 'token jest za krótki')),
   DISCORD_GUILD_IDS: z.preprocess(
@@ -22,9 +36,11 @@ const EnvSchema = z.object({
     (value) => value ?? 'info',
   ),
   DISCORD_API_URL: optional(z.url()),
+  ...links,
 });
 
 export type Env = z.infer<typeof EnvSchema>;
+export type Links = Pick<Env, keyof typeof links>;
 
 /** Zła konfiguracja. Komunikat jest dla człowieka i nie potrzebuje śladu stosu. */
 export class ConfigError extends Error {}

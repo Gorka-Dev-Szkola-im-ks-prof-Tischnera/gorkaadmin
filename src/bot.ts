@@ -47,6 +47,7 @@ export function createBot(env: Env, log: Logger): Bot {
     locks: new KeyedLock(),
     inFlight: new InFlight(),
     guildIds: env.DISCORD_GUILD_IDS,
+    links: env,
     commandList: () => router.commandPayloads(),
   };
   const features = factories.map((create) => create(ctx));

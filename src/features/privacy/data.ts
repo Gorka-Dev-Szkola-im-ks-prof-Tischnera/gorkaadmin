@@ -2,6 +2,7 @@ import { DAY } from '../../core/time.js';
 import type { AppContext } from '../../core/types.js';
 import type { Db } from '../../db/open.js';
 import { Retention } from '../../settings/sections.js';
+import { VALID_FOR, verifiedAt } from '../gorka/verifications.js';
 import { CASE_NAMES } from '../moderation/case-cards.js';
 import type { CaseState, CaseType } from '../moderation/cases.js';
 import { activeBlock, type Block } from '../tickets/blocks.js';
@@ -56,6 +57,7 @@ export interface PersonalData {
   memberships: MembershipData[];
   cases: CaseData[];
   block: Block | undefined;
+  verifiedAt: number | undefined;
   messages: MessageData[];
   staffActions: { label: string; count: number }[];
 }
@@ -101,6 +103,7 @@ export function readPersonalData(db: Db, guildId: string, userId: string, { conf
     memberships: memberships.filter(allowed),
     cases,
     block: activeBlock(db, guildId, userId),
+    verifiedAt: verifiedAt(db, guildId, userId),
     messages,
     staffActions: countStaffActions(db, guildId, userId),
   };
@@ -175,6 +178,7 @@ export function toFile(ctx: AppContext, guildId: string, userId: string, data: P
       znika: item.clock === null ? null : when(item.clock + caseDays * DAY),
     })),
     blokadaTicketow: data.block ? { powod: data.block.reason, nalozyl: 'zespół obsługi', trwaDo: when(data.block.expiresAt) } : null,
+    kontoSzkolne: data.verifiedAt === undefined ? null : { potwierdzono: when(data.verifiedAt), znika: when(data.verifiedAt + VALID_FOR) },
     wiadomosciBota: data.messages.map((item) => ({
       rodzaj: MESSAGE_KINDS[item.kind],
       numer: item.number,

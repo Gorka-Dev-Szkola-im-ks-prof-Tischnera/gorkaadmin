@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Kod weryfikacji · GórkaAdmin</title>
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+<script src="kod.js" defer></script>
+</head>
+<body>
+<main>
+  <img src="logo.svg" alt="" width="56" height="56">
+  <h1 id="title">Kod weryfikacji</h1>
+  <p id="message">Ta strona pokazuje kod do bota GórkaAdmin. Zacznij na Discordzie od polecenia <b>/weryfikacja</b>.</p>
+  <div id="result" hidden>
+    <label for="code">Twój kod</label>
+    <input id="code" readonly>
+    <button id="copy" type="button">Kopiuj kod</button>
+    <p id="status" role="status"></p>
+    <p><b>Wklej go tylko w okienku bota po kliknięciu „Wpisz kod”.</b> Nie wysyłaj go nikomu, także administracji. Jeśli tę stronę otworzył Ci link od innej osoby, zamknij ją.</p>
+  </div>
+</main>
+</body>
+</html>
