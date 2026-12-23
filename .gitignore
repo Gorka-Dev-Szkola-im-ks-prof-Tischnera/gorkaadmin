@@ -1,0 +1,31 @@
+# sekrety
+.env
+.env.*
+!.env.example
+*.pem
+
+# zależności i buildy
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# baza danych i jej pliki pomocnicze, kopie, zrzuty
+data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sql.gz
+
+# logi
+*.log
+logs/
+
+# system i edytory
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+.claude/settings.local.json
