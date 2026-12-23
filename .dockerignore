@@ -1,0 +1,8 @@
+# Do obrazu trafia tylko to, co potrzebne do zbudowania bota.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!tsconfig.build.json
+!scripts
+!src

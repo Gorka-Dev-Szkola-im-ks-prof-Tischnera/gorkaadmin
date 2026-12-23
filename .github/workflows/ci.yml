@@ -1,0 +1,50 @@
+# Na podstawie workflow-templates/node-ci.yml z repo .github organizacji.
+# Nazwa joba ("ci") to nazwa wymaganego testu w regułach gałęzi main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Instalacja zależności
+        # Bez skryptów instalacyjnych: cudzy PR albo podmieniona paczka nie uruchomi niczego przy instalacji.
+        run: npm ci --ignore-scripts
+
+      - name: Sprawdzanie typów
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Testy
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      # Na produkcji działa obraz, a nie `npm start`, więc zepsuty Dockerfile ma wyjść tutaj.
+      - name: Obraz Dockera
+        run: docker build .
